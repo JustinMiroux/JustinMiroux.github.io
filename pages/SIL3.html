@@ -67,7 +67,10 @@ oct 15 14:31:24 localhost.localdomain httpd[916]: (13)Permission denied: AH00072
 <button class="copy-btn" onclick="copyCode('#box1')">Copy</button>
 </div>         
             <p>
-                Ces lignes nous indiques le manques de permissions pour créer un socket sur les addresses avec le port : <i>8888</i><br><br>
+                Ces lignes nous indiques le manques de permissions pour créer un socket sur les addresses avec le port : <i>8888</i><br></p>
+
+            <h3><br>Résolution du problème :</h3>
+            <p>
                 Après un rapide recherche sur internet (<a href="https://stackoverflow.com/questions/17079670/httpd-server-not-started-13permission-denied-make-sock-could-not-bind-to-ad">ICI</a>).
                 Nous pouvons voir que nous essayons de lancé le service sur un port non autorisé par SELinux.<br>
                 Nous pouvons facilement vérifié que c'est le cas avec la commande ci-dessous.
