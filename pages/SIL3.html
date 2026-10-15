@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+
+        <meta charset="UTF-8">
+        <meta name="author" content="Miroux J.">
+        <meta name="description" content="This page is the main page of miroux.co">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <link rel="stylesheet" href="../css/main.css">
+        <link rel="Web Icon" href="../src/MD512x512.png" type="ico">
+
+        <title>Miroux.co home page</title>
+
+    </head>
+
+    <body>
+
+        <header>
+            <h1>miroux.<span class="accent">dev</span></h1>
+
+            <nav>
+                <a href="../index.html">Accueil</a>
+                <a href="../pages/projectsindex.html">Projects</a>
+                <a href="../pages/labosindex.html">Labos</a>
+            </nav>
+        </header>
+
+        <main>
+            <h1>SELinux</h1>
+
+            <h2>Investigation et réponse à un incident de sécurité</h2>
+            <h3><br>Détection du problème :</h3>
+            <p>En faisant la commande <i>"sudo systemctl status httpd"</i> vous pouvez voir les lignes de log et le statu du programme</p>
+
+<div class="code-container" id="box0">
+<pre><code>[adminuser@localhost ~]$ sudo systemctl status httpd
+× httpd.service - The Apache HTTP Server
+     Loaded: loaded (/usr/lib/systemd/system/httpd.service; enabled; preset: disabled)
+    Drop-In: /usr/lib/systemd/system/httpd.service.d
+             └─php-fpm.conf
+     Active: failed (Result: exit-code) since Thu 2026-10-15 14:31:24 CEST; 2min 49s ago
+       Docs: man:httpd.service(8)
+    Process: 916 ExecStart=/usr/sbin/httpd $OPTIONS -DFOREGROUND (code=exited, status=1/FAILURE)
+   Main PID: 916 (code=exited, status=1/FAILURE)
+     Status: "Reading configuration..."
+        CPU: 58ms
+
+oct 15 14:31:24 localhost.localdomain systemd[1]: Starting The Apache HTTP Server...
+oct 15 14:31:24 localhost.localdomain httpd[916]: AH00558: httpd: Could not reliably determine the server's fully qualified domain name, using localhost.localdomain. Set the 'ServerName' directive globally to su>
+oct 15 14:31:24 localhost.localdomain httpd[916]: (13)Permission denied: AH00072: make_sock: could not bind to address [::]:8888
+oct 15 14:31:24 localhost.localdomain httpd[916]: (13)Permission denied: AH00072: make_sock: could not bind to address 0.0.0.0:8888
+oct 15 14:31:24 localhost.localdomain httpd[916]: no listening sockets available, shutting down
+oct 15 14:31:24 localhost.localdomain httpd[916]: AH00015: Unable to open logs
+oct 15 14:31:24 localhost.localdomain systemd[1]: httpd.service: Main process exited, code=exited, status=1/FAILURE
+oct 15 14:31:24 localhost.localdomain systemd[1]: httpd.service: Failed with result 'exit-code'.
+oct 15 14:31:24 localhost.localdomain systemd[1]: Failed to start The Apache HTTP Server.</code></pre>
+<button class="copy-btn" onclick="copyCode('#box0')">Copy</button>
+</div>
+            <p>Les lignes qui nous intérèsse sont les suivantes :</p>
+
+<div class="code-container" id="box1">
+<pre><code>
+oct 15 14:31:24 localhost.localdomain httpd[916]: (13)Permission denied: AH00072: make_sock: could not bind to address [::]:8888
+oct 15 14:31:24 localhost.localdomain httpd[916]: (13)Permission denied: AH00072: make_sock: could not bind to address 0.0.0.0:8888</code></pre>
+<button class="copy-btn" onclick="copyCode('#box1')">Copy</button>
+</div>         
+            <p>
+                Ces lignes nous indiques le manques de permissions pour créer un socket sur les addresses avec le port : <i>8888</i><br><br>
+                Après un rapide recherche sur internet (<a href="https://stackoverflow.com/questions/17079670/httpd-server-not-started-13permission-denied-make-sock-could-not-bind-to-ad">ICI</a>).
+                Nous pouvons voir que nous essayons de lancé le service sur un port non autorisé par SELinux.<br>
+                Nous pouvons facilement vérifié que c'est le cas avec la commande ci-dessous.
+            </p>
+
+<div class="code-container" id="box2">
+<pre><code>[adminuser@localhost ~]$ sudo semanage port --list | grep http
+[sudo] Mot de passe de adminuser : 
+http_cache_port_t              tcp      8080, 8118, 8123, 10001-10010
+http_cache_port_t              udp      3130
+http_port_t                    tcp      80, 81, 443, 488, 8008, 8009, 8443, 9000
+pegasus_http_port_t            tcp      5988
+pegasus_https_port_t           tcp      5989
+</code></pre>
+<button class="copy-btn" onclick="copyCode('#box2')">Copy</button>
+</div>
+
+            <p>
+                Comme vous pouvez le remarqué la ligne avec <i>"http_port_t"</i> n'autorise pas le port 8888.<br>
+                Pour y remédier il suffit d'ajouter le port 8888 a la règle http_port_t avec la commande ci-dessous.
+            </p>
+
+<div class="code-container" id="box3">
+<pre><code>[adminuser@localhost ~]$ sudo semanage port -a -t http_port_t -p tcp 8888</code></pre>
+<button class="copy-btn" onclick="copyCode('#box3')">Copy</button>
+</div>
+            <p>Vous pouvez ensuite revérifer avec la commande précédente que le port a bien été ajouté.</p>
+
+<div class="code-container" id="box4">
+<pre><code>[adminuser@localhost ~]$ sudo semanage port --list | grep http
+http_cache_port_t              tcp      8080, 8118, 8123, 10001-10010
+http_cache_port_t              udp      3130
+http_port_t                    tcp      8888, 80, 81, 443, 488, 8008, 8009, 8443, 9000
+pegasus_http_port_t            tcp      5988
+pegasus_https_port_t           tcp      5989</code></pre>
+<button class="copy-btn" onclick="copyCode('#box4')">Copy</button>
+</div>
+
+            <p>Pour finir il vous suffit de relancer le service httpd et de vérifier avec curl</p>
+
+<div class="code-container" id="box5">
+<pre><code>[adminuser@localhost ~]$ sudo systemctl restart httpd
+[adminuser@localhost ~]$ curl 127.0.0.1:8888
+...</code></pre>
+<button class="copy-btn" onclick="copyCode('#box5')">Copy</button>
+</div>
+
+        </main>
+
+        <footer>
+            <p>Made by Miroux Justin</p>
+        </footer>
+
+        <script>
+        function copyCode(box) {
+            try {
+                // Get the code text
+                const specificBox = box
+                const codeElement = document.querySelector(specificBox + " code");
+                const textToCopy = codeElement.innerText;
+
+                // Use Clipboard API
+                navigator.clipboard.writeText(textToCopy).then(() => {}).catch(err => {
+                    console.error("Failed to copy: ", err);
+                });
+            } catch (error) {
+                console.error("Error: ", error);
+            }
+        }
+        </script>
+    </body>
+
+</html>
