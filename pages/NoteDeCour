@@ -1,0 +1,7 @@
+Get-ADDomain
+(Get-Acl "AD:\DC=foroux,DC=local").Access
+net user
+net user /domain
+net group /domain
+net localgroup "Administrators" /domain
+dsquery computer -limit 0
