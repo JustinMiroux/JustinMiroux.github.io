@@ -24,3 +24,7 @@ b {
 em {
     font-family: 'Poppins-Italic';
 }
+
+button {
+    font-family: 'Poppins-Bold';
+}

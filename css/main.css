@@ -5,6 +5,7 @@
 
 * {
     margin: 0;
+    text-decoration: none;
 }
 
 body {
@@ -56,9 +57,9 @@ section {
     align-items: center;
 }
 
-#S2 div {
+#S2 figure {
     width: 30%;
-    min-height: 250px;
+    min-height: 260px;
     margin: 0;
     padding: 1%;
     border-radius: 16px;
@@ -66,25 +67,30 @@ section {
     font-size: 112.5%;
 }
 
-#S2 div button {
-    display: block;
-    margin: 0 auto;
+#S2 figure h2 {
+    margin: 1%;
+    margin-bottom: 5%;
+    text-align: center;
+}
+
+#S2 figure div {
+    margin: 0;
+    text-align: center;
+}
+
+#S2 figure button {
+    margin: 4px;
     margin-top: 20px;
     padding: 3%;
     border: none;
     border-radius: 16px;
     background-color: var(--primary);
     color: var(--secondary);
-    text-align: center;
     font-size: 112.5%;
+    
 }
 
-#S2 div a {
-    text-decoration: none;
-}
-
-#S2 div h2 {
-    margin: 1%;
-    margin-bottom: 5%;
-    text-align: center;
+#S2 figure button:hover {
+    background-color: var(--secondary);
+    color: var(--primary);
 }
