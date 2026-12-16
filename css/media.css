@@ -22,4 +22,8 @@
   }
 }
 
+.accent {
+    color: var(--accent);
+}
+
 /* https://www.realtimecolors.com/?colors=f7f2ee-120d08-daad8b-8a5024-da7c34&fonts=Poppins-Poppins */
