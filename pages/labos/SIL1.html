@@ -5,85 +5,105 @@
 
         <meta charset="UTF-8">
         <meta name="author" content="Miroux J.">
-        <meta name="description" content="This page is the main page of miroux.co">
+        <meta name="description" content="First labo">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        <link rel="stylesheet" href="../css/main.css">
-        <link rel="Web Icon" href="../src/MD512x512.png" type="ico">
+        <link rel="stylesheet" href="../../css/sil.css">
+        <link rel="Web Icon" href="../../src/dev.svg" type="ico">
 
-        <title>Miroux.co home page</title>
+        <title>Laboratoire PAM</title>
 
     </head>
 
     <body>
 
         <header>
-            <h1>miroux.<span class="accent">dev</span></h1>
+            <h1><span class="accent">dev</span>.miroux.co</h1>
 
             <nav>
-                <a href="../index.html">Accueil</a>
-                <a href="../pages/projectsindex.html">Projects</a>
-                <a href="../pages/labosindex.html">Labos</a>
+                <a href="../../index.html">Accueil</a>
+                <a href="../../pages/index_projects.html">Projects</a>
+                <a href="../../pages/index_labos.html">Labos</a>
             </nav>
         </header>
 
         <main>
-            <h1>Les accès sous enquètes.</h1>
+            <table>
+                <tr>
+                    <td>Cours</td>
+                    <td>Sécurité des infrastructures</td>
+                </tr>
+                <tr>
+                    <td>Professeur</td>
+                    <td>Mr. Debut</td>
+                </tr>
+                <tr>
+                    <td>Laboratoire</td>
+                    <td>Labo 1 — <a href="./SIL1.pdf" target="_blank" rel="noopener noreferrer">Laboratoire PAM (Les accès sous enquête)</a></td>
+                </tr>
+                <tr>
+                    <td>Date</td>
+                    <td>25/09/2026</td>
+                </tr>
+            </table>
 
-            <h2><br>Mission 1 - Trois portes, un compte</h2>
-            <h3><br>Fichier PAM réellement consulté :</h3>
-            <h4><br>Sur la debian sans interfaces (ssh):</h4>
-            <p>Donc si on va en premier dans le fichier <i>"/etc/pam.d/login"</i> on y trouve les lignes suivantes :</p>
+            <h1>Laboratoire PAM : Les accès sous enquètes.</h1>
 
-<div class="code-container" id="box0">
+            <section>
+
+                <h2>Mission 1 - Trois portes, un compte</h2>
+                <h3><br>Fichier PAM réellement consulté :</h3>
+                <h4><br>Sur la debian sans interfaces (ssh):</h4>
+                <p>Si on va en premier dans le fichier <i>"/etc/pam.d/login"</i> on y trouve les lignes suivantes :</p>
+
+<div class="code-container">
 <pre><code># Standard Un*x authentication.
 @include common-auth</code></pre>
-<button class="copy-btn" onclick="copyCode('#box0')">Copy</button>
-</div>
-
-<div class="code-container" id="box1">
 <pre><code># Standard Un*x account and session
 @include common-account
 @include common-session
 @include common-password</code></pre>
-<button class="copy-btn" onclick="copyCode('#box1')">Copy</button>
 </div>         
 
-            <h4><br>Sur la debian avec interfaces (sans ssh):</h4>
-            <p>Attention le fichier SSHD n'est pas présent car cet ordinateur n'est pas un serveur SSH</p>
+                <h4>Sur la debian avec interfaces (sans ssh):</h4>
+                <p>Attention le fichier SSHD n'est pas présent car cet ordinateur n'est pas un serveur SSH</p>
 
-            <h2><br>Mission 2 - Le badge SSH de Bob</h2>
-            <h3><br>Partie 1</h3>
-            <p>Dans le fichier <i>"/etc/pam.d/sshd"</i> décommenté la ligne suivante :</p>
+            </section>
+
+            <section>
+
+                <h2>Mission 2 - Le badge SSH de Bob</h2>
+                <h3><br>Partie 1</h3>
+                <p>Dans le fichier <i>"/etc/pam.d/sshd"</i> décommenté la ligne suivante :</p>
 
 <div class="code-container" id="box2">
 <pre><code># account    required    pam_access.so</code></pre>
 <button class="copy-btn" onclick="copyCode('#box2')">Copy</button>
 </div>
 
-            <p>Et dans le fichier <i>"/etc/security/access.conf"</i> ajouté a la fin la ligne suivante :</p>
+                <p>Et dans le fichier <i>"/etc/security/access.conf"</i> ajouté a la fin la ligne suivante :</p>
 
 <div class="code-container" id="box3">
 <pre><code>-:bob:ALL</code></pre>
 <button class="copy-btn" onclick="copyCode('#box3')">Copy</button>
 </div>
 
-            <h3><br>Partie 2</h3>
-            <p>Dans le fichier <i>"/etc/pam.d/sshd"</i> commenté la ligne suivante :</p>
+                <h3>Partie 2</h3>
+                <p>Dans le fichier <i>"/etc/pam.d/sshd"</i> commenté la ligne suivante :</p>
 
 <div class="code-container" id="box4">
 <pre><code>account    required    pam_access.so</code></pre>
 <button class="copy-btn" onclick="copyCode('#box4')">Copy</button>
 </div>
 
-            <p>Puis (toujours dans le même fichier) ajouté la ligne suivante :</p>
+                <p>Puis (toujours dans le même fichier) ajouté la ligne suivante :</p>
 
 <div class="code-container" id="box5">
 <pre><code>auth    required    pam_succeed_if.so user ingroup sshusers</code></pre>
 <button class="copy-btn" onclick="copyCode('#box5')">Copy</button>
 </div>
 
-            <p>Pour finir, créer le groupe <i>"sshusers"</i> et ajouté y votre utilisateur :</p>
+                <p>Pour finir, créer le groupe <i>"sshusers"</i> et ajouté y votre utilisateur :</p>
 
 <div class="code-container" id="box6">
 <pre><code>addgroup sshusers
@@ -91,7 +111,11 @@ usermod -aG sshusers YOUR_USER</code></pre>
 <button class="copy-btn" onclick="copyCode('#box6')">Copy</button>
 </div>
 
-            <h2><br>Mission 3 - Les horaires de Bob</h2>
+            </section>
+
+            <section>
+                <h2>Mission 3 - Les horaires de Bob</h2>
+            </section>
 
         </main>
 
@@ -119,3 +143,8 @@ usermod -aG sshusers YOUR_USER</code></pre>
     </body>
 
 </html>
+
+<!--
+<textarea disabled># Standard Un*x authentication.
+@include common-auth</textarea>  
+-->

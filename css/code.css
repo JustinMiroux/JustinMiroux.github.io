@@ -1,12 +1,13 @@
 .code-container {
     position: relative;
-    background: var(--subbackground);
-    color: var(--text);
-    margin-top: 8px;
-    margin-bottom: 8px;
+    margin-top: 0.75%;
+    margin-bottom: 0.75%;
     padding-left: 8px;
     padding-right: 8px;
     border-radius: 8px;
+    border: none;
+    background-color: var(--background);
+    color: var(--text);
     font-family: monospace;
     overflow-x: auto;
     white-space: pre;
